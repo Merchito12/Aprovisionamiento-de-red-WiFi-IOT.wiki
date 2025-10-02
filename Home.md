@@ -5,8 +5,8 @@ Explicación del código
 Este código convierte al ESP32 en un dispositivo que puede configurarse fácilmente para conectarse a redes WiFi sin necesidad de modificar el código. Para lograrlo, se utiliza una combinación de modo Access Point (AP) y modo Station (STA), además de un servidor web que permite guardar y administrar credenciales de conexión.
 Inicio del Access Point y variables principales
 El ESP32 arranca creando una red propia con el siguiente bloque de código:
-```const char* apSSID = "ESP32_Config";
-const char* apPassword = "12345678";```
+```const char* apSSID = "ESP32_Config";` ``
+```const char* apPassword = "12345678";```
 Esto significa que, cada vez que se enciende el dispositivo, aparece disponible una red llamada ESP32_Config, protegida con la clave 12345678. El usuario puede conectarse a esta red desde su celular o computador.
 Las credenciales de la red a la que el ESP32 intentará conectarse en modo cliente se manejan con estas variables:
 ```String staSSID = "";```
