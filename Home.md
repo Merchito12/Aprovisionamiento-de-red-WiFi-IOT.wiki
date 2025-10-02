@@ -6,61 +6,79 @@ Este código convierte al ESP32 en un dispositivo que puede configurarse fácilm
 Inicio del Access Point y variables principales
 El ESP32 arranca creando una red propia con el siguiente bloque de código:
 
-```const char* apSSID = "ESP32_Config";```
-```const char* apPassword = "12345678";```
+```
+const char* apSSID = "ESP32_Config";
+const char* apPassword = "12345678";
+```
 
 Esto significa que, cada vez que se enciende el dispositivo, aparece disponible una red llamada ESP32_Config, protegida con la clave 12345678. El usuario puede conectarse a esta red desde su celular o computador.
 Las credenciales de la red a la que el ESP32 intentará conectarse en modo cliente se manejan con estas variables:
 
-```String staSSID = "";```
-```String staPassword = "";```
-```Preferences preferences;```
+```
+String staSSID = "";
+String staPassword = "";
+Preferences preferences;
+```
 
 Aquí staSSID y staPassword guardan el nombre y contraseña de la red WiFi configurada, mientras que preferences permite usar la memoria no volátil (NVS) para almacenar esta información de forma persistente.
 Página principal de configuración
 Una vez que el usuario se conecta al Access Point y abre el navegador en la dirección del ESP32 (por defecto http://192.168.4.1), se encuentra con la página principal definida en la función 
 
-```handleRoot():```
-```server.on("/", handleRoot);```
+```
+handleRoot():
+server.on("/", handleRoot);
+```
 
 Dentro de esta función se construye el HTML que muestra el estado actual de la conexión. Si el ESP32 está conectado a una red, se indica el nombre del SSID y la dirección IP obtenida:
 
-```if (WiFi.status() == WL_CONNECTED) {```
-```html += "<p> Conectado a la red: <b>" + staSSID + "</b></p>";```
-```html += "<p>IP asignada: " + WiFi.localIP().toString() + "</p>";```
-```} else {```
-```html += "<p> No conectado a ninguna red WiFi</p>";```
-```}```
+```
+if (WiFi.status() == WL_CONNECTED) {
+html += "<p> Conectado a la red: <b>" + staSSID + "</b></p>";
+html += "<p>IP asignada: " + WiFi.localIP().toString() + "</p>";
+} else {
+html += "<p> No conectado a ninguna red WiFi</p>";
+}
+```
 
 En la misma página también se incluye un formulario para configurar una nueva red:
 
-```html += "<form action='/save' method='POST'>";```
-```html += "SSID: <input type='text' name='ssid'><br><br>";```
-```html += "Password: <input type='password' name='pass'><br><br>";```
-```html += "<input type='submit' value='Guardar'>";```
-```html += "</form>";```
+```
+html += "<form action='/save' method='POST'>";
+html += "SSID: <input type='text' name='ssid'><br><br>";
+html += "Password: <input type='password' name='pass'><br><br>";
+html += "<input type='submit' value='Guardar'>";
+html += "</form>";
+```
 
 Y, finalmente, un botón para borrar las credenciales almacenadas:
 
-```html += "<form action='/delete' method='POST'>";```
-```html += "<input type='submit' value='Borrar datos guardados'>";```
-```html += "</form>";```
+```
+html += "<form action='/delete' method='POST'>";
+html += "<input type='submit' value='Borrar datos guardados'>";
+html += "</form>";
+```
 
 Guardar credenciales WiFi
 Cuando el usuario introduce un SSID y una contraseña en el formulario, estos se envían al endpoint /save, que está definido así:
 
-```server.on("/save", HTTP_POST, handleSave);```
+```
+server.on("/save", HTTP_POST, handleSave);
+```
 
 La función handleSave() recibe los datos y los guarda en la memoria no volátil del ESP32:
 
-```preferences.begin("wifi", false);```
-```preferences.putString("ssid", staSSID);```
-```preferences.putString("pass", staPassword);```
-```preferences.end();```
+```
+preferences.begin("wifi", false);
+preferences.putString("ssid", staSSID);
+preferences.putString("pass", staPassword);
+preferences.end();
+```
 
 De esta forma, aunque el dispositivo se apague o reinicie, recordará las credenciales. Si el guardado fue correcto, el servidor responde con un mensaje confirmando el éxito:
 
-```server.send(200, "text/html", "<h2>Datos guardados</h2><p>Reinicia el ESP32 para aplicar cambios.</p>");```
+```
+server.send(200, "text/html", "<h2>Datos guardados</h2><p>Reinicia el ESP32 para aplicar cambios.</p>");
+```
 
 El flujo esperado aquí es que, tras reiniciar, el ESP32 intente conectarse a la red WiFi recién configurada.
 
@@ -68,44 +86,57 @@ Borrar credenciales
 
 Si por alguna razón el usuario quiere eliminar la configuración WiFi guardada, puede hacerlo desde el botón de la página principal. Ese formulario envía una petición al endpoint /delete, definido así:
 
-```server.on("/delete", HTTP_POST, handleDelete);```
+```
+server.on("/delete", HTTP_POST, handleDelete);
+```
 
 En handleDelete(), las credenciales se eliminan con el siguiente bloque:
 
-```preferences.begin("wifi", false);```
-```preferences.clear();```
-```preferences.end();```
-```staSSID = "";```
-```staPassword = "";```
+```
+preferences.begin("wifi", false);
+preferences.clear();
+preferences.end();
+staSSID = "";
+staPassword = "";
+```
 
 Esto asegura que en el próximo reinicio, el ESP32 ya no intentará conectarse a ninguna red y funcionará únicamente como Access Point. El servidor web devuelve una respuesta clara al usuario:
 
-```server.send(200, "text/html", "<h2> Datos borrados</h2><p>Reinicia el ESP32. Ahora solo funcionará como Access Point.</p>");```
+```
+server.send(200, "text/html", "<h2> Datos borrados</h2><p>Reinicia el ESP32. Ahora solo funcionará como Access Point.</p>");
+```
 
 Proceso de arranque y conexión
 
 La lógica de arranque del ESP32 se encuentra en la función setup(). Allí primero se leen las credenciales guardadas en memoria:
 
-```preferences.begin("wifi", true);```
-```staSSID = preferences.getString("ssid", "");```
-```staPassword = preferences.getString("pass", "");```
-```preferences.end();```
+```
+preferences.begin("wifi", true);
+staSSID = preferences.getString("ssid", "");
+staPassword = preferences.getString("pass", "");
+preferences.end();
+```
 
 Luego se activa el modo dual AP + STA:
 
-```WiFi.mode(WIFI_AP_STA);```
-```WiFi.softAP(apSSID, apPassword);```
+```
+WiFi.mode(WIFI_AP_STA);
+WiFi.softAP(apSSID, apPassword);
+```
 
 Si existen credenciales, se intenta conectar a la red WiFi:
 
-```if (staSSID != "") {
-  ```WiFi.begin(staSSID.c_str(), staPassword.c_str());```
-  ```unsigned long start = millis();```
-  ```while (WiFi.status() != WL_CONNECTED && millis() - start < 10000) {```
-    ```delay(500);```
-    ```Serial.print(".");```
-``` }```
-```}```
+```
+if (staSSID != "") {
+  WiFi.begin(staSSID.c_str(), staPassword.c_str());
+  unsigned long start = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - start < 10000) {
+    delay(500);
+    Serial.print(".");
+ }
+}
+```
+
 De este modo, el dispositivo tiene hasta 10 segundos para establecer la conexión. Si lo logra, mostrará la IP asignada en consola y en la página principal; si no, seguirá funcionando solo como punto de acceso.
 
 Ejemplo de uso narrado
