@@ -1,5 +1,9 @@
 Welcome to the Aprovisionamiento-de-red-WiFi-IOT wiki!
 
+Diagrama UML:
+
+<img width="200" height="300" alt="Blank diagram" src="https://github.com/user-attachments/assets/7f0477b1-0ab9-46cf-97d6-be11b1bbfed0" />
+
 Explicación del código
 
 Este código convierte al ESP32 en un dispositivo que puede configurarse fácilmente para conectarse a redes WiFi sin necesidad de modificar el código. Para lograrlo, se utiliza una combinación de modo Access Point (AP) y modo Station (STA), además de un servidor web que permite guardar y administrar credenciales de conexión.
@@ -151,10 +155,22 @@ En conclusión, este código le da al ESP32 una forma práctica y flexible de ad
 
 Pruebas de Postoman
 
-A continuación
+## Imagen get con IP local
+<img width="1091" height="870" alt="getenlocal" src="https://github.com/user-attachments/assets/220cfdad-da8c-43a3-addd-3a9eada308ee" />
 
-Diagrama UML:
+## Imagen post en local para conectar con User y Password
+<img width="1351" height="680" alt="PostLocaluspas" src="https://github.com/user-attachments/assets/d352cc0b-835d-4867-85e3-3d87bbc3141b" />
 
-<img width="200" height="300" alt="Blank diagram" src="https://github.com/user-attachments/assets/7f0477b1-0ab9-46cf-97d6-be11b1bbfed0" />
+## Imagen mostrando conexion a internet despues del post
+<img width="1084" height="880" alt="conectadawifi" src="https://github.com/user-attachments/assets/819d1969-1052-4a52-aaa6-6615997f5f67" />
+
+## Imgen get con la IP asignada al conectarse a la red
+<img width="1351" height="883" alt="getraiz" src="https://github.com/user-attachments/assets/d58f2e27-2d75-4b44-8e42-671f2accc49b" />
+
+## Imagen post del delete desde la IP asignada por la red
+<img width="833" height="714" alt="Deletewifi" src="https://github.com/user-attachments/assets/0936b131-9681-4484-8a12-673b1f677374" />
+
+
+
 
 Anexo de link de la conversación que se uso para la creación del codigo: https://chatgpt.com/share/68de7741-7b64-8002-b563-9b9dbfe336bc
